@@ -1,13 +1,15 @@
-from pydantic import BaseModel
+from .client import BwqRestClient
+from .models import BwqModel
 
 
-class BwqModel(BaseModel):
-    pass
+class BwqService:
+    def __init__(self, client: BwqRestClient):
+        self._client = client
 
-class BwqService():
-    def __init__(self):
-        pass
+    async def get_all_sites(self) -> list[BwqModel]:
+        data = await self._client.get_bathing_waters()
+        items = data["result"]["items"]
+        return [self._clean(item) for item in items]
 
-    def bathing_water_quality(self):
-        pass
-
+    def _clean(self, item: dict) -> BwqModel:
+        return BwqModel.model_validate(item)

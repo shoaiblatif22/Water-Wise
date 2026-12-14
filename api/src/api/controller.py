@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from .client import BwqRestClient
+from .service import BwqService
 
 app = FastAPI(
     title="API for Bathing Water",
@@ -13,5 +13,5 @@ async def health_check():
 
 @app.get("/api/v1/bathing-water", status_code=200)
 async def get_all_bathing_water_sites():
-    bwq_rc = BwqRestClient
-    return bwq_rc.get_bwq_endpoint()
+    bwq = BwqService()
+    return bwq.bathing_water_quality()
