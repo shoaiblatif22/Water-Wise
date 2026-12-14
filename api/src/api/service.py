@@ -7,7 +7,7 @@ class BwqService:
         self._client = client
 
     async def get_all_sites(self) -> list[BwqModel]:
-        data = await self._client.get_bathing_waters()
+        data = await self._client.get_bwq_endpoint()
         items = data["result"]["items"]
         return [self._clean(item) for item in items]
 
