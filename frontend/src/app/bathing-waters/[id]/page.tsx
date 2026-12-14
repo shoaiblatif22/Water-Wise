@@ -108,7 +108,7 @@ export default async function BathingWaterPage({ params }: PageProps<"/bathing-w
           <RatingExplainer />
         </div>
 
-        <div className="relative isolate h-80 overflow-hidden rounded-2xl shadow-sm ring-1 ring-slate-900/5 lg:col-span-3 lg:h-auto lg:min-h-96">
+        <div className="relative isolate h-80 overflow-hidden rounded-2xl shadow-sm ring-1 ring-slate-900/5 lg:col-span-3 lg:h-112 lg:self-start">
           <LocationMap name={bathingWater.name} lat={lat} lon={lon} level={level} />
         </div>
       </div>
