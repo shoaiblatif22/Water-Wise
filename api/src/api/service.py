@@ -12,7 +12,9 @@ class BwqService:
 
     def _clean_data(self, item: dict) -> BwqModel:
         sampling_point = item.get("samplingPoint", {})
-        compliance = item.get("latestComplianceAssessment", {}).get("complianceClassification", {})
+        compliance = item.get("latestComplianceAssessment", {}).get(
+            "complianceClassification", {}
+        )
         risk = item.get("latestRiskPrediction", {})
 
         return BwqModel(
@@ -21,6 +23,8 @@ class BwqService:
             lat=sampling_point.get("lat"),
             lon=sampling_point.get("long"),
             latest_compliance_assessment=compliance.get("name", {}).get("_value"),
-            latest_risk_prediction_level=risk.get("riskLevel", {}).get("name", {}).get("_value"),
+            latest_risk_prediction_level=risk.get("riskLevel", {})
+            .get("name", {})
+            .get("_value"),
             latest_risk_prediction_expires_at=risk.get("expiresAt", {}).get("_value"),
         )

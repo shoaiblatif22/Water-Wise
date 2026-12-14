@@ -14,18 +14,18 @@ You need Python 3.14 and [uv](https://docs.astral.sh/uv/). The repository's devc
 ```sh
 cd api
 uv sync
-uv run fastapi dev src/api/__main__.py
+uv run fastapi dev src/api/main.py
 ```
 
-The API is then on http://localhost:8000, with interactive docs at http://localhost:8000/docs. `fastapi dev` reloads on changes. For a production-style server without reloading, use `uv run fastapi run src/api/__main__.py`.
+The API is then on http://localhost:8000, with interactive docs at http://localhost:8000/docs. `fastapi dev` reloads on changes. For a production-style server without reloading, use `uv run fastapi run src/api/main.py`.
 
 The frontend expects the API at http://localhost:8000 by default (see `../frontend/README.md`).
 
 | Command                                    | What it does                          |
 | ------------------------------------------ | ------------------------------------- |
 | `uv sync`                                  | Installs the packages into `.venv`    |
-| `uv run fastapi dev src/api/__main__.py`   | Development server with reloading     |
-| `uv run fastapi run src/api/__main__.py`   | Server without reloading              |
+| `uv run fastapi dev src/api/main.py`   | Development server with reloading     |
+| `uv run fastapi run src/api/main.py`   | Server without reloading              |
 | `uv run pytest`                            | All tests                             |
 
 ## Endpoints
@@ -62,7 +62,7 @@ controller.py   routes; turns errors into HTTP responses (502 when upstream fail
 service.py      maps the Environment Agency's nested JSON to BwqModel
 client.py       calls the Environment Agency with httpx
 models.py       the BwqModel response model
-__main__.py     the FastAPI app; opens one httpx client at startup and closes it at shutdown
+main.py         the FastAPI app; opens one httpx client at startup and closes it at shutdown
 ```
 
 The controller builds a `BwqService` for each request through FastAPI's dependency injection (`get_bwq_service`), passing it the app's shared httpx client. Tests can swap the service by overriding that dependency.
@@ -82,10 +82,9 @@ docker build -t water-wise-api api
 docker run --rm -p 8000:8000 water-wise-api
 ```
 
-**The image doesn't start yet:** see [Known issues](#known-issues). To run it with the frontend container, see "Running with Docker" in `../frontend/README.md`.
+To run it with the frontend container, see "Running with Docker" in `../frontend/README.md`.
 
 ## Known issues
 
-- **The Docker image can't find the app.** Its `CMD` runs `api.main:app`, but the app is in `src/api/__main__.py`, so uvicorn fails with `No module named 'api.main'`.
 - **`GET /api/v1/bathing-water/{id}` returns 500.** The route calls `BwqService.get_one_site()`, which doesn't exist yet, and it ignores `id`.
 - **The `api` script in `pyproject.toml` is broken.** It points at `api:main`, and the package has no `main`.

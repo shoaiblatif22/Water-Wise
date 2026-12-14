@@ -44,7 +44,7 @@ Open two terminals in VS Code. In the first, start the API:
 
 ```sh
 cd api
-uv run fastapi dev src/api/__main__.py
+uv run fastapi dev src/api/main.py
 ```
 
 In the second, start the frontend:

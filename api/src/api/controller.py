@@ -24,7 +24,9 @@ async def get_all_bathing_water_sites(service: BwqServiceDep):
     try:
         return await service.get_all_sites()
     except RuntimeError as exc:
-        raise HTTPException(status_code=502, detail="Bathing water data is unavailable") from exc
+        raise HTTPException(
+            status_code=502, detail="Bathing water data is unavailable"
+        ) from exc
 
 
 @router.get("/bathing-water/{id}", status_code=200, response_model=list[BwqModel])
@@ -33,6 +35,10 @@ async def get_single_bathing_water_site(service: BwqServiceDep):
     try:
         return await service.get_one_site()
     except RuntimeError as exc:
-        raise HTTPException(status_code=502, detail="Bathing water data is unavailable") from exc
+        raise HTTPException(
+            status_code=502, detail="Bathing water data is unavailable"
+        ) from exc
     except ValueError as exc:
-        raise HTTPException(status_code=404, detail="Bathing water site not found") from exc
+        raise HTTPException(
+            status_code=404, detail="Bathing water site not found"
+        ) from exc
