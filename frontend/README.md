@@ -28,6 +28,33 @@ Then open http://localhost:3000. Start the API as well (see `../api`); the front
 | `bun run test`          | All tests                                       |
 | `bun run test:coverage` | All tests, failing below 90% line or function coverage |
 
+## Running with Docker
+
+The `Dockerfile` follows the same pattern as the API's: a builder stage that installs the packages and runs `bun run build`, then a slim production stage that runs as a non-root user (UID 1000). The production stage holds only Node.js and the self-contained server Next.js builds with `output: "standalone"` (set in `next.config.ts`). It doesn't include Bun or the full `node_modules`.
+
+From the repository root:
+
+```sh
+docker build -t water-wise-frontend frontend
+docker run --rm -p 3000:3000 -e API_URL=http://host.docker.internal:8000 water-wise-frontend
+```
+
+Then open http://localhost:3000.
+
+The build doesn't need the API. At runtime, set `API_URL` to an address the container can reach. Inside the container, `localhost` is the container itself, so the default `http://localhost:8000` won't reach an API running elsewhere:
+
+- **API on your machine:** use `http://host.docker.internal:8000`. On Linux, also pass `--add-host=host.docker.internal:host-gateway`.
+- **API in its own container:** put both containers on one Docker network and use the API container's name:
+
+  ```sh
+  docker network create water-wise
+  docker build -t water-wise-api api
+  docker run --rm -d --name api --network water-wise water-wise-api
+  docker run --rm -p 3000:3000 --network water-wise -e API_URL=http://api:8000 water-wise-frontend
+  ```
+
+The image listens on port 3000; set `PORT` to change it. `.env` files are left out of the image by `.dockerignore`, so pass settings with `-e`.
+
 ## How it talks to the API
 
 `API_URL` is read at runtime, so one build can point at any backend.
