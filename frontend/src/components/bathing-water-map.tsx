@@ -4,10 +4,11 @@ import "leaflet/dist/leaflet.css";
 import { ArrowRightIcon } from "@heroicons/react/16/solid";
 import { latLngBounds, type LatLngTuple } from "leaflet";
 import Link from "next/link";
-import { MapContainer, Marker, Popup, type MapContainerProps } from "react-leaflet";
+import { Marker, Popup, type MapContainerProps } from "react-leaflet";
 import { complianceLevel, riskLevel } from "@/lib/compliance";
 import { markerIcon } from "@/lib/map-icons";
 import type { BathingWater } from "@/lib/types";
+import { ActivitySafeMapContainer } from "./activity-safe-map-container";
 import { ComplianceBadge, RiskBadge } from "./badges";
 import { LocateControl } from "./locate-control";
 import { MapAutoResize } from "./map-auto-resize";
@@ -31,7 +32,7 @@ export default function BathingWaterMap({ bathingWaters, now }: BathingWaterMapP
       : { center: ENGLAND, zoom: 6 };
 
   return (
-    <MapContainer {...initialView} scrollWheelZoom={false} className="size-full">
+    <ActivitySafeMapContainer {...initialView} scrollWheelZoom={false} className="size-full">
       <OsmTileLayer />
       <MapAutoResize />
       <LocateControl />
@@ -63,6 +64,6 @@ export default function BathingWaterMap({ bathingWaters, now }: BathingWaterMapP
           </Marker>
         );
       })}
-    </MapContainer>
+    </ActivitySafeMapContainer>
   );
 }

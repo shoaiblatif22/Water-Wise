@@ -1,6 +1,7 @@
 import { ArrowDownIcon } from "@heroicons/react/20/solid";
 import Link from "next/link";
 import { BathingWaterExplorer } from "@/components/bathing-water-explorer";
+import { HashLink } from "@/components/hash-link";
 import { RatingGuide } from "@/components/rating-guide";
 
 export default function HomePage() {
@@ -18,13 +19,13 @@ export default function HomePage() {
             share how your swim went.
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
-            <a
-              href="#explore"
+            <HashLink
+              targetId="explore"
               className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-sky-900 shadow-lg transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Explore the map
               <ArrowDownIcon aria-hidden="true" className="size-4" />
-            </a>
+            </HashLink>
             <Link
               href="/resources"
               className="inline-flex items-center rounded-full px-6 py-3 text-sm font-semibold text-white ring-1 ring-white/40 transition ring-inset hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
