@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Match Leaflet's maps to the rest of the site. Leaflet's stylesheet loads with the
+ * map, after this one, so each selector has an extra `html` to take precedence.
+ */
+html .leaflet-container {
+  font-family: inherit;
+}
+
+html .leaflet-popup-content-wrapper {
+  border-radius: var(--radius-2xl);
+}
+
+html .leaflet-popup-content {
+  margin: --spacing(4);
+}
+
+html .leaflet-popup-content a {
+  color: var(--color-sky-700);
+}

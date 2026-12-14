@@ -8,6 +8,9 @@ RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - \
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
+COPY --from=oven/bun:1 /usr/local/bin/bun /usr/local/bin/bun
+RUN ln -s /usr/local/bin/bun /usr/local/bin/bunx
+
 ENV UV_PROJECT_ENVIRONMENT=/home/vscode/.venv \
     UV_PYTHON_DOWNLOADS=never \
     UV_LINK_MODE=copy \
