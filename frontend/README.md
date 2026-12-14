@@ -25,6 +25,7 @@ Then open http://localhost:3000. Start the API as well (see `../api`); the front
 | `bun run build`         | Production build                                |
 | `bun run start`         | Serves the production build                     |
 | `bun run lint`          | ESLint                                          |
+| `bun run typecheck`     | Generates the route types, then runs TypeScript |
 | `bun run test`          | All tests                                       |
 | `bun run test:coverage` | All tests, failing below 90% line or function coverage |
 

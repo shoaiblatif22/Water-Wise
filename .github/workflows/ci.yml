@@ -53,8 +53,9 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Lint
         run: bun run lint
+      # Generates the PageProps and LayoutProps types that tsc needs
       - name: Typecheck
-        run: bunx tsc --noEmit
+        run: bun run typecheck
 
   # ── Stage 2: tests ───────────────────────────────────────────────────────────
 
