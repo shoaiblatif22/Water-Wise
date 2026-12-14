@@ -9,7 +9,7 @@ class BwqRestClient:
             bwq_status_code = bwq_client.status_code
         finally:
             if bwq_client.json() is None:
-                bwq_description = "Endpoint not found"
+                bwq_description = "No JSON found"
                 bwq_status_code = bwq_client.status_code
             
         return bwq_client, bwq_description, bwq_status_code
