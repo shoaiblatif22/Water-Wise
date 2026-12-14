@@ -1,0 +1,5 @@
+[test]
+preload = ["./test/happydom.ts", "./test/setup.ts"]
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["test/**"]
+coverageThreshold = { lines = 0.9, functions = 0.9 }

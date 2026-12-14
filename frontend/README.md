@@ -1,70 +1,83 @@
-# Getting Started with Create React App
+# Wild Waters frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The web app for Wild Waters: a map of England's designated bathing waters with their water quality ratings and pollution risk forecasts, plus swimmers' comments and resources on swimming safely.
 
-## Available Scripts
+- **Next.js 16** (App Router, Turbopack, Cache Components) and **React 19**
+- **Tailwind CSS 4** and **Headless UI 2**, with Heroicons
+- **Leaflet** and react-leaflet for the maps, with OpenStreetMap tiles
+- **Bun** for packages and tests (happy-dom and Testing Library)
 
-In the project directory, you can run:
+## Getting started
 
-### `npm start`
+You need Bun 1.4 or later and Node.js 20.9 or later, since Next.js runs on Node. The repository's devcontainer has both.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```sh
+cd frontend
+bun install
+bun run dev
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Then open http://localhost:3000. Start the API as well (see `../api`); the frontend expects it at http://localhost:8000, where `fastapi dev` serves it by default. To use another address, copy `.env.example` to `.env.local` and set `API_URL`.
 
-### `npm test`
+| Script                  | What it does                                    |
+| ----------------------- | ----------------------------------------------- |
+| `bun run dev`           | Development server with hot reloading           |
+| `bun run build`         | Production build                                |
+| `bun run start`         | Serves the production build                     |
+| `bun run lint`          | ESLint                                          |
+| `bun run test`          | All tests                                       |
+| `bun run test:coverage` | All tests, failing below 90% line or function coverage |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## How it talks to the API
 
-### `npm run build`
+`API_URL` is read at runtime, so one build can point at any backend.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- **From the browser:** the browser only ever calls this app. Requests to `/api/*` go through `src/proxy.ts`, which forwards them to `API_URL` with the same path and query string. The API needs no CORS setup, and its address stays private.
+- **From the server:** server components call `API_URL` directly. For example, the bathing water page uses `src/lib/bathing-waters.ts`.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+All API calls live in `src/lib/api.ts`, which converts the API's snake_case fields to the app's types in `src/lib/types.ts`.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Endpoint                                     | Used for                     | Status                   |
+| -------------------------------------------- | ---------------------------- | ------------------------ |
+| `GET /api/v1/bathing-water`                  | The map and the detail pages | Served by the API        |
+| `GET /api/v1/bathing-water/{id}/comments`    | Listing a site's comments    | **Not in the API yet**   |
+| `POST /api/v1/bathing-water/{id}/comments`   | Posting a comment            | **Not in the API yet**   |
 
-### `npm run eject`
+Until the comments endpoints exist, the comments section shows an error, and the rest of the app works. The frontend expects comments as `{ id, content, author, created_at }` and posts `{ content, author }`. It accepts any 2xx response to the POST, then fetches the list again.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Pages
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- `/`: the map, with search, rating filters, headline numbers and a guide to the ratings
+- `/bathing-waters/[id]`: a site's rating, pollution forecast, location and comments
+- `/resources`: articles, podcasts and talks on swimming safely
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+The old `/bathingwater/:id` links redirect to `/bathing-waters/:id`.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+A pollution forecast only counts until it expires. Out of season the latest one can be months old, so an expired forecast is shown as "No risk forecast", with the time it ended.
 
-## Learn More
+## Project structure
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```
+src/
+  app/          routes, with their loading, error and not-found states
+  components/   UI components; the client ones start with "use client"
+  lib/          API client, types, and rating and date helpers
+  proxy.ts      forwards /api/* to the API
+test/           tests, laid out like src/, plus their setup, fixtures and helpers
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Leaflet needs `window` as soon as it's imported, so the maps are loaded through `next/dynamic` with `ssr: false` (`src/components/map-loaders.tsx`).
 
-### Code Splitting
+This version of Next.js differs from older ones. For example, middleware is now `proxy.ts`, and `error.tsx` receives `retry` instead of `reset`. With Cache Components on, uncached data and the current time must be read inside `<Suspense>` or after other uncached data. The docs for the installed version are in `node_modules/next/dist/docs`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Tests
 
-### Analyzing the Bundle Size
+Tests live in `test/`, laid out like `src/`: for example, `src/lib/api.ts` is tested by `test/lib/api.test.ts`. They import the code they test through the `@/` alias, and the helpers at the top level of `test/` by relative paths. `test/happydom.ts` and `test/setup.ts` are preloaded through `bunfig.toml`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+`bun run test:coverage` fails if line or function coverage drops below 90% (`coverageThreshold` in `bunfig.toml`).
 
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- `mockApi()` and `mockFetch()` in `test/fetch.ts` fake the API in its own format. `fetch` is restored after each test.
+- `test/setup.ts` mocks `next/navigation`. Set the current path or check `router.push` calls through `navigation` in `test/navigation.ts`.
+- To fix the current time, call `setSystemTime()` from `bun:test`. It's reset after each test.
+- To wait for something, use `waitUntil(() => condition)` from `test/wait.ts` rather than `waitFor(() => expect(element)…)`. When an element assertion fails, Bun prints the element, and inside `waitFor` that happens on every retry, which can take seconds.
+- `test/happydom.ts` puts `AsyncLocalStorage` on `globalThis`, because importing `next/server` patches `console` in a way that needs it.
