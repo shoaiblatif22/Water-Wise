@@ -1,3 +1,5 @@
+"""Entrypoint to Water Wise"""
+
 from contextlib import asynccontextmanager
 
 import httpx
