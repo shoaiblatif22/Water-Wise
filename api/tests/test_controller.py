@@ -9,20 +9,6 @@ from api.controller import get_bwq_service
 from api.main import app
 from api.service import BwqService
 
-# One bathing water, shaped like the Environment Agency's response
-UPSTREAM_ITEM = {
-    "eubwidNotation": "ukc2102-03600",
-    "name": {"_value": "Spittal"},
-    "samplingPoint": {"lat": 55.756856682381226, "long": -1.988831300159957},
-    "latestComplianceAssessment": {
-        "complianceClassification": {"name": {"_value": "Excellent"}}
-    },
-    "latestRiskPrediction": {
-        "riskLevel": {"name": {"_value": "normal"}},
-        "expiresAt": {"_value": "2024-06-22T08:29:00"},
-    },
-}
-
 Handler = Callable[[httpx.Request], httpx.Response]
 
 
@@ -41,9 +27,9 @@ def api_with_upstream() -> Iterator[Callable[[Handler], TestClient]]:
     app.dependency_overrides.clear()
 
 
-def test_get_all_bathing_water_sites(api_with_upstream):
+def test_get_all_bathing_water_sites(api_with_upstream, upstream_item):
     client = api_with_upstream(
-        lambda request: httpx.Response(200, json={"result": {"items": [UPSTREAM_ITEM]}})
+        lambda request: httpx.Response(200, json={"result": {"items": [upstream_item]}})
     )
 
     with client:
